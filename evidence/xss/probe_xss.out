@@ -1,0 +1,7 @@
+KEY i62256-xss-e84282da.png
+PUT 200 {'ETag': '"8bd375df41720490ab55b2250748d7ff"', 'Server': 'nginx/1.31.9', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8'} 
+GET 200 {'Content-Type': 'text/html', 'Content-Length': '102', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': None, 'Content-Security-Policy': None, 'Server': 'nginx/1.31.9', 'ETag': '"8bd375df41720490ab55b2250748d7ff"', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8'}
+BODY b'<!doctype html><html><body><script>document.title="i62256XSS";</script>i62256-xss-marker</body></html>'
+HEAD 200 {'Content-Type': 'text/html', 'Content-Length': '102', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': None, 'Content-Security-Policy': None, 'Server': 'nginx/1.31.9', 'ETag': '"8bd375df41720490ab55b2250748d7ff"', 'X-Amz-Id-2': 'dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8'}
+SPA 200 {'Content-Type': 'text/html;charset=UTF-8', 'Content-Security-Policy': None, 'X-Content-Type-Options': None, 'Server': 'nginx/1.31.9'} 9380
+SPA_BODY_HEAD <!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><meta name="renderer" content="webkit"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="/html/favicon.ico"><title>app2管理端</title><!--[if lt IE 11]><script>window.location.href='html/ie.html';</script><![endif]--><st

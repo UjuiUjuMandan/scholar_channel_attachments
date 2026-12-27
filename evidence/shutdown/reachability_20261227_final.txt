@@ -1,0 +1,44 @@
+# Reachability check on 42.247.111.130 (scholar.edu.cn test/production hosts)
+check_time_utc=2026-12-27T09:54:27Z
+check_time_cst=2026-12-27T17:54:27+0800
+
+## HTTP probes
+http 42.247.111.130:7080 -> 000 5.003851s
+000
+http 42.247.111.130:7081 -> 000 5.003916s
+000
+http 42.247.111.130:18081 -> 000 5.003179s
+000
+http 42.247.111.130:19000 -> 000 5.003907s
+000
+http 42.247.111.130:28090 -> 400 0.148490s
+http 42.247.111.130:28091 -> 400 0.160113s
+https app.scholar.edu.cn:28090 -> 502 0.268514s
+https app.scholar.edu.cn:28091 -> 502 0.207205s
+https app.scholar.edu.cn:443 -> 200 0.207836s
+
+## direct TCP (no proxy)
+direct tcp 7080 closed/timeout
+direct tcp 7081 closed/timeout
+direct tcp 18081 closed/timeout
+direct tcp 19000 closed/timeout
+direct tcp 28090 OPEN
+direct tcp 28091 OPEN
+direct tcp 443 OPEN
+
+## direct TLS handshake (no proxy)
+https app.scholar.edu.cn:28091 POST /va/app/v1/getAllVersionList -> 000 12.002454s
+000
+https app.scholar.edu.cn:28090 GET / -> 000 12.002299s
+000
+https scholar.edu.cn:443 GET / -> 000 12.002897s
+000
+
+## DNS
+scholar.edu.cn -> 42.247.111.130 
+app.scholar.edu.cn -> 42.247.111.130 
+www.scholar.edu.cn -> 42.247.111.130 
+
+## note
+On 2026-12-22 22:08-22:25 CST (facts 62180/62184) 443/22/28090/28091 timed out
+while 7080/18080/18081/19000/19001 were reachable. After the 2026-12-23 tweet, 7080/7081/18081/19000 are unreachable too (the 2026-12-27 direct TCP probes above).

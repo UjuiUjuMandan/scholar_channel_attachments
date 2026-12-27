@@ -1,0 +1,46 @@
+--- 28091 502 response headers/body
+HTTP/1.1 502 Bad Gateway
+Server: nginx
+Date: Sun, 27 Dec 2026 09:20:35 GMT
+Content-Type: text/html
+Content-Length: 150
+Connection: keep-alive
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+--- 28090 502 head
+HTTP/1.1 502 Bad Gateway
+Server: nginx
+Date: Sun, 27 Dec 2026 09:20:36 GMT
+Content-Type: text/html
+Content-Length: 150
+Connection: keep-alive
+
+
+--- 443 default
+HTTP/2 200 
+server: nginx
+date: Sun, 27 Dec 2026 09:20:36 GMT
+content-type: text/html
+content-length: 612
+last-modified: Tue, 09 Sep 2025 09:59:59 GMT
+vary: Accept-Encoding
+etag: "68bffa9f-264"
+accept-ranges: bytes
+
+
+--- direct (no proxy)
+direct tcp 7080 closed/timeout
+direct tcp 7081 closed/timeout
+direct tcp 18081 closed/timeout
+direct tcp 19000 closed/timeout
+direct tcp 28090 OPEN
+direct tcp 28091 OPEN
+--- dns
+42.247.111.130

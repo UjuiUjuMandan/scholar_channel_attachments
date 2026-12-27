@@ -1,30 +1,78 @@
-scholar.edu.cn — TLS interception evidence (attachments)
-=========================================================
+scholar.edu.cn — Android-side TLS interception (evidence package)
+===============================================================
+
+This repository is the evidence companion to `report.md`, a report on the
+Android-app TLS-manipulation system of the scholar.edu.cn "International
+Academic Resource Access Channel" (国际学术资源访问专用通道).
+
+Scope: the `/va` client API, the `com.multi2.app` / `com.testmulti2.app2`
+VirtualApp client, the injector `.so` libraries, the Android TEE keybox, and
+the object-store path that distributes those libraries. Other items exposed
+in the 2026-12-23 tweet are out of scope.
+
+The instances were shut down after the 2026-12-23 tweet; see
+`evidence/shutdown/` for the 2026-12-27 reachability evidence. Everything in
+this repo was collected while the endpoints were live (2026-12-21..22).
+
+Top-level files
+---------------
+
+report.md
+    The report (adapted from the gist and re-verified against the evidence
+    below). Section 11 is the full evidence index.
 
 swagger_7081_v2_api_docs.json
-    Response of GET http://42.247.111.130:7081/v2/api-docs (Swagger 2.0,
-    title "XXXX APP用户端接口文档", 24 paths, 41 definitions).
+    GET http://42.247.111.130:7081/v2/api-docs (Swagger 2.0, title
+    "XXXX APP用户端接口文档", 24 paths, 41 definitions).
 
 injector_list_test_7081.json
-    Response of POST http://42.247.111.130:7081/va/app/injector/v1/getAllInjectorList
-    (8 entries; test instance).
+    POST /va/app/injector/v1/getAllInjectorList on 7081 (8 entries).
 
 injector_list_prod_18081.json
-    Same call on http://42.247.111.130:18081 (7 entries; production instance).
+    Same call on 18081 (7 entries; production instance).
 
 injector_hashes.csv
-    Combined table: env, appId, originalFilename, packageName, md5, size,
-    objectKey, uploadTime, ossId.
+    env, appId, originalFilename, packageName, md5, size, objectKey,
+    uploadTime, ossId.
 
 admin_endpoints_7080.json
     Endpoint paths extracted from the JS bundles of the 7080 admin SPA
     (http://42.247.111.130:7080/).
 
-Notes
------
-- All requests were made from a non-whitelisted network without any user
-  account. /va requests are signed with a secret hard-coded in the Android
-  APK (7d8870ec-1876-457b-96da-1f15a7e87cc4); see the report, section 5.3.
-- No production object was modified. The overwrite test was performed on the
-  test instance and reverted; production was only checked for object
-  existence (If-None-Match: * -> 412).
+evidence/
+    va_sign.py                   /va signature reproduction (hard-coded SECRET)
+    va_responses/                /va data: injector list, version list, hot apps, cert, dns (test + prod)
+                                 + test_7080_admin_abnormallog_list_redacted.txt (contact phone redacted)
+    apk/                         dex metadata, keybox, injector SHA-256/ETags, libv++,
+                                 manifest + manifest_exported_audit.txt,
+                                 test_apk/    test APK head (63,259,189 B), 5 dex, 7 arm64-v8a .so
+                                 prod_apk/    classes3.dex, classes5.dex (production)
+                                 injectors_prod/  7 production injector .so (LFS)
+                                 injectors_test/  2 test injector .so (LFS)
+    client/                      decompiled FileDownloadTools / InjectFileTools
+    poison_e2e/                  end-to-end overwrite/restore on the test object store
+    xss/                         /files/ Content-Type passthrough (stored XSS probe)
+    shutdown/                    2026-12-27 reachability checks
+
+Binary files (.apk, .dex, .so, .head) are stored with Git LFS; see
+`.gitattributes`. `git lfs install && git lfs pull` after cloning.
+
+Security note
+-------------
+The only "secrets" in this repository are (a) the API signing secret
+hard-coded in the distributed APK (7d8870ec-1876-457b-96da-1f15a7e87cc4)
+and (b) the Android TEE keybox served publicly by the test /va API.
+No scholar.edu.cn account credentials are included.
+
+Verification status
+-------------------
+- All .so hashes match the /va getAllInjectorList md5 (injector_hashes.csv).
+- The APK keybox (assets/raw/keybox.json) is byte-identical to the
+  /va/cert/v1/queryCert response on the test instance (evidence/apk/keybox_identity_check.txt).
+- The test overwrite was reverted and verified (evidence/poison_e2e/trace_outputs.txt).
+- No production object was modified; production was only checked for object
+  existence (If-None-Match: * -> 412) and an own probe key overwrite.
+- The binary evidence (APK head, dex, native libs, injector .so) is attached
+  and hashed in evidence/apk/ (dex_metadata.txt, prod_injector_sha256.csv).
+  The test APK is represented by its first 63,259,189 bytes (the full
+  577,386,425-byte body was streamed and not retained).

@@ -1,0 +1,30 @@
+# Captured outputs for the end-to-end overwrite / restore verification (test instance, 42.247.111.130)
+# Source: task 110, intent 62255, steps 3914232 / 3914265 / 3914274 / 3914281 / 3914312
+# Values pasted verbatim from the tool trace.
+
+## step 3914232 — existence oracle via If-None-Match: * on 7080 /files/<key>
+## (412 PreconditionFailed + ETag = MD5 of the existing object; no write performed)
+## test_injector_wiki_so 2026/12/08/6b17acace4b03965ade0050e.so -> 412 etag="21d63e50f2630a95a62166d4f93fc6c3"
+## test_injector_reddit_so 2026/12/11/6b1bbd6be4b03965ade00513.so -> 412 etag="5cb5d982e71570894a4dd4f3dcd14026"
+## test_injector_insta_so 2026/12/07/6b161483e4b03965ade0050a.so -> 412 etag="79b09eda7a46ced61c11d8f1de5950da"
+## test_injector_twitter_so 2026/12/08/6b17afc6e4b03965ade0050f.so -> 412 etag="e435aa1169067e77916f31279df63123"
+## test_png_control_exists 2026/12/14/6b1f8c85e4b03965ade00515.png -> 412 etag="58a9cf04fa55c5793eba84fdad4aaf08"
+
+## step 3914265 — /va/app/v1/download headers
+APK20 200 {'Content-Type': 'application/octet-stream;charset=UTF-8', 'Content-Length': '577386425', 'Content-Disposition': "attachment; filename=ScholarGo_20261214_1.0.3.t.261214.apk;filename*=utf-8''ScholarGo_20261214_1.0.3.t.261214.apk", 'Content-Range': None, 'ETag': None, 'Accept-Ranges': None, 'download-filename': 'ScholarGo_20261214_1.0.3.t.261214.apk'}
+APK5 200 {'Content-Type': 'application/octet-stream;charset=UTF-8', 'Content-Length': '102917964', 'Content-Disposition': "attachment; filename=Open_Browser_20260423_v3.9.9.120.apk;filename*=utf-8''Open_Browser_20260423_v3.9.9.120.apk", 'Content-Range': None, 'ETag': None, 'Accept-Ranges': None, 'download-filename': 'Open_Browser_20260423_v3.9.9.120.apk'}
+
+## step 3914274 — e2e_poison.py
+marker md5 f6e7f5afa5e47227ac6373d5419e4c9d 27
+OVERWRITE PUT -> 200 "f6e7f5afa5e47227ac6373d5419e4c9d"
+VA DL after overwrite -> (200, 27, 'f6e7f5afa5e47227ac6373d5419e4c9d', b'i62255-e2e-poison-marker-v1')
+COND PUT after overwrite -> 412 "f6e7f5afa5e47227ac6373d5419e4c9d"
+
+## step 3914281 — e2e_restore.py
+backup len 1673784 md5 21d63e50f2630a95a62166d4f93fc6c3
+RESTORE PUT -> 200 "21d63e50f2630a95a62166d4f93fc6c3"
+
+## step 3914312 — post-restore verification
+VA DL after restore -> (200, 'application/octet-stream;charset=UTF-8', '1673784', "attachment; filename=libmaplibred_debug.so;filename*=utf-8''libmaplibred_debug.so", 'libmaplibred_debug.so', 1673784, '21d63e50f2630a95a62166d4f93fc6c3')
+cond 2026/12/08/6b17acace4b03965ade0050e.so 412 "21d63e50f2630a95a62166d4f93fc6c3"
+cond 2026/12/11/6b1bbd6be4b03965ade00513.so 412 "5cb5d982e71570894a4dd4f3dcd14026"

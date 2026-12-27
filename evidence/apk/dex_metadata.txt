@@ -1,0 +1,22 @@
+# APK / dex metadata (extracted by range requests from /va/app/v1/download; no full APK downloaded)
+# Test APK:  ScholarGo_20261214_1.0.3.t.261214.apk (com.testmulti2.app2, version 1.0.3.t.261214, ossId 2132362119600164865, Content-Length 577,386,425)
+classes.dex   35554588  md5 e8e457555d4dade988af0b379a642927
+classes2.dex  23480932  md5 2574acf46801223ccc538efa09022ecf
+classes3.dex  12057756  md5 668832cdc8dfc32678289fb78e2e7e9e
+classes4.dex  11641804  md5 4388b029ffb55570a9291cb9378feab5
+classes5.dex   4773560  md5 fa9612354ff0bc7838ab18ecd06217b3
+#
+# Production APK: com.multi2.app, version 1.0.3.p.261215 (API base https://app.scholar.edu.cn:28091), 550.64 MB (Content-Length 577,386,425 via the /va test download for the test build)
+classes3.dex  12057532  md5 dac0614937d6c1c7f85d15771861f07b
+classes5.dex   4773560  md5 fa9612354ff0bc7838ab18ecd06217b3
+#
+# classes5.dex is byte-identical between test and production; classes3.dex differs only by package name
+# (com.multi2.app vs com.testmulti2.app2) and the hard-coded API base URL
+# (https://app.scholar.edu.cn:28091 vs http://42.247.111.130:7081).
+#
+# Test APK arm64 native libs (extracted from the same APK):
+libv++.so     1758840
+libv++_ext.so 1099932
+libpine.so      255488
+libshadowhook.so 79464
+# Manifest package: com.multi2.app / com.testmulti2.app2 (com.lody.virtual VirtualApp container)

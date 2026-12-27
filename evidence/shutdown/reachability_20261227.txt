@@ -1,0 +1,13 @@
+check_time_utc=2026-12-27T09:20:03Z
+check_time_cst=2026-12-27T17:20:03+0800
+--- HTTP probes ---
+http 42.247.111.130:7080/ -> 000 5.005007s
+http 42.247.111.130:7081/ -> 000 5.004973s
+http 42.247.111.130:18081/ -> 000 5.004366s
+http 42.247.111.130:19000/ -> 000 5.004431s
+http 42.247.111.130:28090/ -> 400 0.177804s
+http 42.247.111.130:28091/ -> 400 0.167806s
+https app.scholar.edu.cn:28090/ -> 502 0.217205s
+https app.scholar.edu.cn:28091/ -> 502 0.187929s
+https app.scholar.edu.cn:443/ -> 200 0.213910s
+https app.scholar.edu.cn:28091/va/app/v1/getAllVersionList (POST unsigned) -> 502 0.209111s

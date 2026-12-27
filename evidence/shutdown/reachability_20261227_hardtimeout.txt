@@ -1,0 +1,30 @@
+# Final single-pass reachability check (hard timeouts) — 2026-12-27 18:24 CST
+check_time_utc=2026-12-27T10:24:46Z
+check_time_cst=2026-12-27T18:24:46+0800
+note=All HTTP(S) probes below use --max-time 5 and timeout 6; no retries. Earlier runs are in reachability_20261227.txt / _detail_20261227.txt / _final.txt.
+
+## direct HTTP(S), hard 5s timeout
+http://42.247.111.130:7080/              -> 000 (rc=28, 5.00s timeout)
+http://42.247.111.130:7081/              -> 000 (rc=28, 5.00s timeout)
+http://42.247.111.130:18081/             -> 000 (rc=28, 5.00s timeout)
+http://42.247.111.130:19000/             -> 000 (rc=28, 5.00s timeout)
+http://42.247.111.130:28090/             -> 000 (rc=28, 5.00s timeout)
+http://42.247.111.130:28091/             -> 000 (rc=28, 5.00s timeout)
+https://app.scholar.edu.cn:28090/        -> 000 (rc=28, 5.00s timeout)
+https://app.scholar.edu.cn:28091/        -> 000 (rc=28, 5.00s timeout)
+https://scholar.edu.cn/                  -> 000 (rc=28, 5.00s timeout)
+
+## direct TCP (timeout 4s)
+42.247.111.130:7080  closed/timeout
+42.247.111.130:7081  closed/timeout
+42.247.111.130:18081 closed/timeout
+42.247.111.130:19000 closed/timeout
+42.247.111.130:28090 OPEN (TCP accept only; no TLS/HTTP response above)
+42.247.111.130:28091 OPEN (TCP accept only; no TLS/HTTP response above)
+42.247.111.130:443   OPEN (TCP accept only; no TLS/HTTP response above)
+
+## conclusion
+The application endpoints (7080/7081/18081/19000/28090/28091/443) are no longer serving HTTP(S):
+connections either time out (7080/7081/18081/19000) or accept TCP but hang with no TLS/HTTP reply
+(28090/28091/443). Consistent with the instances having been taken down after the 2026-12-23 tweet
+(https://nitter.ip6arpa.uk/GFWfrog/status/2135759123941671011, snowflake time 2026-12-23 23:27:10 CST).

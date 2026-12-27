@@ -1,0 +1,6 @@
+# Identity check: /va/cert/v1/queryCert (test 7081)  vs  assets/raw/keybox.json in the production APK
+# Result: byte-identical JSON object (ec.key, ec.certs, rsa.key, rsa.certs all equal)
+EC  private key length 225 chars  md5 9d5ec2d6f484489e5eaf41d2f866c2e3  sha256(prefix) a70763971607f66128b1244b439cb2c1
+RSA private key length 2423 chars md5 f9493e450dbb7c3e58cef01264f6daf3  sha256(prefix) 59055e10ecabaffe8d2c748150807d56
+# cert chain: 3 EC certs + 3 RSA certs, subjects include TEE attestation (OU=TEE, O=...)
+# The same file is served by GET/POST /va/cert/v1/queryCert on the test instance (data.jsonResult).

@@ -1,0 +1,20 @@
+# AndroidManifest component/exported audit — production com.multi2.app 1.0.3.p.261215
+# source: i61575/out/multi2_manifest.txt (aapt2 xmltree dump of manifest_only.apk)
+total_components=743 exported=721 exported_without_permission=9
+by kind: {'activity': 518, 'receiver': 11, 'provider': 104, 'service': 110}
+
+## exported components without an android:permission guard
+activity  com.lody.virtual.client.stub.RequestExternalStorageManagerActivity
+activity  com.lody.virtual.client.stub.RequestPermissionsActivity
+activity  com.lody.virtual.client.stub.ShortcutHandleActivity
+activity  com.multi.app.view.ChiActivity
+activity  com.multi.app.view.start.StartActivity
+activity  io.busniess.va.common.LoginActivity
+provider  com.lody.virtual.client.stub.ContentProviderProxy  authorities=com.multi2.app.provider_proxy
+receiver  io.busniess.va.PackageReceiver
+
+## notable exported components WITH a custom permission
+NOTE: 707 exported components are guarded by com.multi2.app.permission.SAFE_ACCESS (custom, signature-level in practice; protected broadcast/receiver trust depends on protectionLevel).
+NOTE: BinderProvider exported=true, permission=com.multi2.app.permission.SAFE_ACCESS, authorities=com.multi2.app.virtual.service.BinderProvider
+NOTE: ContentProviderProxy exported=true, no permission, authorities=com.multi2.app.provider_proxy, grantUriPermissions=false
+NOTE: ShortcutHandleActivity exported=true, no permission; StartActivity (MAIN/LAUNCHER) and ChiActivity exported=true, no permission
