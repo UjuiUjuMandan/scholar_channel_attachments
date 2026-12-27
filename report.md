@@ -7,7 +7,7 @@ path that serves those libraries). Other items exposed in the 2026-12-23 tweet a
 
 Source of the narrative: gist [`UjuiUjuMandan/5a8e7b34c7583a06d30d35b3e016a5f3`](https://gist.github.com/UjuiUjuMandan/5a8e7b34c7583a06d30d35b3e016a5f3), adapted and re-verified
 against the evidence captured in this repository. The test/production instances were shut down after the
-2026-12-23 tweet (see §13); everything below was collected before/at that point and is reproduced from
+[2026-12-23 tweet](https://x.com/GFWfrog/status/2135759123941671011) (see §9); everything below was collected before/at that point and is reproduced from
 the evidence files in [`evidence/`](./evidence).
 
 ---
@@ -341,14 +341,14 @@ and a PNG control key.
 | 2026-12-21 20:20–20:40 | production `com.multi2.app` analysed by range requests; API base `https://app.scholar.edu.cn:28091`; VirtualApp |
 | 2026-12-22 ~22:08–22:25 | 443/22/28090/28091 start timing out; 7080/18080/18081/19000 still reachable |
 | 2026-12-22 23:05–23:41 | 28090/28091 intermittently reachable; test overwrite end-to-end + restore; production key existence (412 only) |
-| 2026-12-23 23:27:10 | tweet by GFWfrog (snowflake `2135759123941671011` → 2026-12-23 15:27:10Z / 23:27:10 CST) |
+| 2026-12-23 23:27:10 | tweet by [@GFWfrog](https://x.com/GFWfrog/status/2135759123941671011) (snowflake `2135759123941671011` → 2026-12-23 15:27:10Z / 23:27:10 CST) — <https://x.com/GFWfrog/status/2135759123941671011> |
 | 2026-12-27 17:20–18:25 | final reachability checks: all app endpoints dead (see §9) |
 
 ---
 
 ## 9. Shutdown / reachability (as of 2026-12-27)
 
-The project operator reports the instances were shut down after the 2026-12-23 tweet. Latest checks
+The project operator reports the instances were shut down after the [2026-12-23 tweet](https://x.com/GFWfrog/status/2135759123941671011). Latest checks
 ([`evidence/shutdown/`](./evidence/shutdown)):
 
 - 2026-12-27 17:20 CST (HTTP probes):

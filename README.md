@@ -14,9 +14,9 @@ Access Channel" (国际学术资源访问专用通道).
 Scope: the `/va` client API, the `com.multi2.app` / `com.testmulti2.app2`
 VirtualApp client, the injector `.so` libraries, the Android TEE keybox, and
 the object-store path that distributes those libraries. Other items exposed
-in the 2026-12-23 tweet are out of scope.
+in the [2026-12-23 tweet](https://x.com/GFWfrog/status/2135759123941671011) are out of scope.
 
-The instances were shut down after the 2026-12-23 tweet; see
+The instances were shut down after the [2026-12-23 tweet](https://x.com/GFWfrog/status/2135759123941671011); see
 [`evidence/shutdown/`](./evidence/shutdown/) for the 2026-12-27 reachability
 evidence. Everything in this repo was collected while the endpoints were live
 (2026-12-21..22).
