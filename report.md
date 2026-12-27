@@ -5,10 +5,10 @@
 `com.multi2.app` / `com.testmulti2.app2` client, injector `.so` libraries, keybox, and the object-store
 path that serves those libraries). Other items exposed in the 2026-12-23 tweet are out of scope here.
 
-Source of the narrative: gist `UjuiUjuMandan/5a8e7b34c7583a06d30d35b3e016a5f3`, adapted and re-verified
+Source of the narrative: gist [`UjuiUjuMandan/5a8e7b34c7583a06d30d35b3e016a5f3`](https://gist.github.com/UjuiUjuMandan/5a8e7b34c7583a06d30d35b3e016a5f3), adapted and re-verified
 against the evidence captured in this repository. The test/production instances were shut down after the
 2026-12-23 tweet (see §13); everything below was collected before/at that point and is reproduced from
-the evidence files in `evidence/`.
+the evidence files in [`evidence/`](./evidence).
 
 ---
 
@@ -21,7 +21,7 @@ the evidence files in `evidence/`.
 | F3 | 8 (test) / 7 (production) injector `.so` files distributed by `/va`, mapped to YouTube / X / Reddit / Instagram / Facebook / Wikipedia / Google / WebView etc. | 7081, 18081, `app.scholar.edu.cn:28091` |
 | F4 | Injector mechanism: hook the target app TLS stack, replace the X25519 / X25519MLKEM768 key share with a P224 key share (`generateP224KeyPair`, `generateP224SharedKey`), return derived keys via `call_deliver_data_4so` | static analysis of the `.so` |
 | F5 | The client does not verify the integrity of downloaded injectors; md5 is only compared against the local cache to decide whether to re-download | `FileDownloadTools`, `InjectFileTools` (dex) |
-| F6 | Test instance exposes an Android TEE keybox (EC+RSA private keys + 3-level cert chains) via `/va/cert/v1/queryCert`; same bytes are in `assets/raw/keybox.json` of the APK | 7081 / APK |
+| F6 | Test instance exposes an Android TEE keybox (EC+RSA private keys + 3-level cert chains) via `/va/cert/v1/queryCert`; same bytes are in [`assets/raw/keybox.json`](./evidence/apk/keybox_in_apk.json) of the APK | 7081 / APK |
 | F7 | Unauthenticated object overwrite via MinIO query-string signature bypass; end-to-end overwrite of an injector in the test environment served immediately by `/va` and restorable | 7080 `/files/`, test MinIO |
 | F8 | Test admin console (app2管理端) reachable with default credential `admin/admin123` | 7080 |
 | F9 | `/files/` nginx reverse proxy forwards PUT and object `Content-Type`; a `text/html` `.png` gives stored XSS in the same origin as the admin SPA | 7080 |
@@ -58,7 +58,7 @@ Production does not expose `/swagger-resources` and `/v2/api-docs`.
   `host = 42.247.111.130:7081`, **24 paths**, **12 tags**, **41 definitions**.
 - `GET /swagger-resources` → `[{"location":"/v2/api-docs","name":"default","swaggerVersion":"2.0"}]`
 - `GET /doc.html` → Knife4j UI; `/webjars/js/app.5de26223.js` → Knife4j bundle.
-- Full capture: `swagger_7081_v2_api_docs.json` (repository root). Path list below.
+- Full capture: [`swagger_7081_v2_api_docs.json`](./swagger_7081_v2_api_docs.json) (repository root). Path list below.
 
 ### 3.2 Endpoint inventory (all POST except where noted)
 
@@ -106,20 +106,20 @@ No user accounts or tokens. Requests are signed:
 - Acceptance window ≈ ±10–15 minutes; `nonce` is globally one-time (replay → 401).
 - The signature is not bound to the path or to business parameters.
 
-Reproduction script: `evidence/va_sign.py` (`SECRET`, `create_sign`, `signed_params`, JSON/form helpers).
-Verified responses: `evidence/va_responses/` (test 7081 + production 18081).
+Reproduction script: [`evidence/va_sign.py`](./evidence/va_sign.py) (`SECRET`, `create_sign`, `signed_params`, JSON/form helpers).
+Verified responses: [`evidence/va_responses/`](./evidence/va_responses) (test 7081 + production 18081).
 
 ### 3.4 Selected data returned
 
 - `getAllInjectorList` → 8 entries (test) / 7 (production): appId, filename, originalFilename, packageName,
-  md5, size, ossId, uploadTime. See `injector_hashes.csv`, `injector_list_test_7081.json`, `injector_list_prod_18081.json`.
+  md5, size, ossId, uploadTime. See [`injector_hashes.csv`](./injector_hashes.csv), [`injector_list_test_7081.json`](./injector_list_test_7081.json), [`injector_list_prod_18081.json`](./injector_list_prod_18081.json).
 - `getAllVersionList` → app/version list (Gmail, Google Translate, Open Browser `com.gf.scholar`, Quark,
   YouTube, Facebook, Instagram, Reddit, Google, Wikipedia, Twitter, and the client APK itself:
   test `com.testmulti2.app2` 1.0.3.t.261214, production `com.multi2.app` 1.0.3.p.261215).
 - `app/v1/download` → streaming APK; needs the 7-field body
   `{deviceAdId, deviceModel, deviceOsVersion, lastVersion, packageName, start, type}`; `start` is a byte offset.
 - `cert/v1/queryCert` → on test: Android TEE keybox (EC+RSA private keys + cert chains, `jsonResult`);
-  on production: empty. Full response: `evidence/va_responses/test_7081_queryCert.json`.
+  on production: empty. Full response: [`evidence/va_responses/test_7081_queryCert.json`](./evidence/va_responses/test_7081_queryCert.json).
 - `dns/v1/queryDns` → on test: `120.46.220.95` (ports 21, primary+backup); on production: empty.
 - `audit/v1/query` → `device_ad_id = ? OR pin_code = ?`; `pinCode` is only non-empty-checked, not verified
   against the record. `audit/v1/add` inserts a row with only the signature.
@@ -128,8 +128,8 @@ Verified responses: `evidence/va_responses/` (test 7081 + production 18081).
 - `collect/v1/collectLog|collectLog2` → server-side JSON parsing of the `data` field.
 - `website/v1/categoryAndList` → the only GET endpoint; `qa/list`, `qa/helpful`, `carousel/v1/list`.
 
-The APK's `assets/raw/keybox.json` and the `/va/cert/v1/queryCert` response on 7081 are the same JSON object
-(ec.key, ec.certs, rsa.key, rsa.certs identical). See `evidence/apk/keybox_identity_check.txt`.
+The APK's [`assets/raw/keybox.json`](./evidence/apk/keybox_in_apk.json) and the `/va/cert/v1/queryCert` response on 7081 are the same JSON object
+(ec.key, ec.certs, rsa.key, rsa.certs identical). See [`evidence/apk/keybox_identity_check.txt`](./evidence/apk/keybox_identity_check.txt).
 
 ---
 
@@ -148,11 +148,11 @@ The APK's `assets/raw/keybox.json` and the `/va/cert/v1/queryCert` response on 7
 
 VirtualApp (`com.lody.virtual`, packages `com.multi2.app.ext.*`), exported `BinderProvider`, `BridgeActivity`,
 `virtual_stub`. Bundles GMS / vending / WebView / revanced APKs in assets and runs the target apps inside the
-container. Native libs: `libv++.so` (1,758,840 B), `libv++_ext.so` (1,099,932 B), `libpine.so` (255,488 B),
-`libshadowhook.so` (79,464 B). A copy of `libv++.so` is in `evidence/apk/libv++_arm64-d8.so`; the full set of
-test arm64-v8a libs is in `evidence/apk/test_apk/`.
+container. Native libs: [`libv++.so`](./evidence/apk/test_apk/lib_arm64-v8a_libv++.so) (1,758,840 B), [`libv++_ext.so`](./evidence/apk/test_apk/lib_arm64-v8a_libv++_ext.so) (1,099,932 B), [`libpine.so`](./evidence/apk/test_apk/lib_arm64-v8a_libpine.so) (255,488 B),
+[`libshadowhook.so`](./evidence/apk/test_apk/lib_arm64-v8a_libshadowhook.so) (79,464 B). A copy of [`libv++.so`](./evidence/apk/test_apk/lib_arm64-v8a_libv++.so) is in [`evidence/apk/libv++_arm64-d8.so`](./evidence/apk/libv++_arm64-d8.so); the full set of
+test arm64-v8a libs is in [`evidence/apk/test_apk/`](./evidence/apk/test_apk).
 
-Manifest audit (`evidence/apk/multi2_manifest_only.apk`, `evidence/apk/manifest_exported_audit.txt`):
+Manifest audit ([`evidence/apk/multi2_manifest_only.apk`](./evidence/apk/multi2_manifest_only.apk), [`evidence/apk/manifest_exported_audit.txt`](./evidence/apk/manifest_exported_audit.txt)):
 743 components, 721 exported, 707 of those guarded by `com.multi2.app.permission.SAFE_ACCESS`;
 9 exported without an `android:permission` guard: `StartActivity`, `ChiActivity`, `io.busniess.va.common.LoginActivity`,
 `io.busniess.va.PackageReceiver`, `ShortcutHandleActivity`, `RequestPermissionsActivity`,
@@ -161,14 +161,14 @@ Manifest audit (`evidence/apk/multi2_manifest_only.apk`, `evidence/apk/manifest_
 
 ### 4.3 Download and integrity (the reason the overwrite matters)
 
-`FileDownloadTools.downloadFile` (dex decompile, `evidence/client/FileDownloadTools.java`):
+`FileDownloadTools.downloadFile` (dex decompile, [`evidence/client/FileDownloadTools.java`](./evidence/client/FileDownloadTools.java)):
 
 - POSTs `{"ossId": <ossId>}` to the given URL and writes the response body to a file.
 - No md5, no signature, no strict length check. When `contentLength < 1024` it only logs
   `apk文件大小异常: <len>, 返回内容：<body>` and still calls `onDownloadComplete(true, downloadFile)`.
   (In that branch it calls `responseBody.string()` before reading the stream.)
 
-`InjectFileTools` (`evidence/client/InjectFileTools.java`, `InjectFileTools-startDownload-1.java`):
+`InjectFileTools` ([`evidence/client/InjectFileTools.java`](./evidence/client/InjectFileTools.java), [`InjectFileTools-startDownload-1.java`](./evidence/client/InjectFileTools-startDownload-1.java)):
 
 - md5 is computed on the existing local file and compared with `injectorData.getMd5()` **only** to decide
   whether to delete and re-download. After a successful download it just logs, and for `dex` saves `initConfig`.
@@ -179,23 +179,23 @@ target app on the phone.
 
 ### 4.4 APK / dex metadata
 
-`evidence/apk/dex_metadata.txt`: test and production `classes5.dex` are byte-identical; `classes3.dex` differs
+[`evidence/apk/dex_metadata.txt`](./evidence/apk/dex_metadata.txt): test and production [`classes5.dex`](./evidence/apk/prod_apk/classes5.dex) are byte-identical; [`classes3.dex`](./evidence/apk/prod_apk/classes3.dex) differs
 only by package name and the hard-coded API base URL.
 
-Binaries attached (Git LFS, `evidence/apk/`):
+Binaries attached (Git LFS, [`evidence/apk/`](./evidence/apk)):
 
-- `test_apk/ScholarGo_20261214_1.0.3.t.261214.apk.head` — first 63,259,189 B of the 577,386,425 B test APK
+- [`test_apk/ScholarGo_20261214_1.0.3.t.261214.apk.head`](./evidence/apk/test_apk/ScholarGo_20261214_1.0.3.t.261214.apk.head) — first 63,259,189 B of the 577,386,425 B test APK
   (streamed; the full body was not retained).
-- `test_apk/classes.dex` .. `classes5.dex` (the 5 test dex, md5s in `dex_metadata.txt`).
-- `test_apk/lib_arm64-v8a_*.so` — `libv++.so`, `libv++_ext.so`, `libpine.so`, `libshadowhook.so`,
-  `libshadowhook_nothing.so`, `libgojni.so`, `libandroidx.graphics.path.so`.
-- `prod_apk/classes3.dex`, `prod_apk/classes5.dex` — production dex (md5
+- [`test_apk/classes.dex`](./evidence/apk/test_apk/classes.dex) .. [`classes5.dex`](./evidence/apk/test_apk/classes5.dex) (the 5 test dex, md5s in [`dex_metadata.txt`](./evidence/apk/dex_metadata.txt)).
+- [`test_apk/lib_arm64-v8a_*.so`](./evidence/apk/test_apk) — [`libv++.so`](./evidence/apk/test_apk/lib_arm64-v8a_libv++.so), [`libv++_ext.so`](./evidence/apk/test_apk/lib_arm64-v8a_libv++_ext.so), [`libpine.so`](./evidence/apk/test_apk/lib_arm64-v8a_libpine.so), [`libshadowhook.so`](./evidence/apk/test_apk/lib_arm64-v8a_libshadowhook.so),
+  [`libshadowhook_nothing.so`](./evidence/apk/test_apk/lib_arm64-v8a_libshadowhook_nothing.so), [`libgojni.so`](./evidence/apk/test_apk/lib_arm64-v8a_libgojni.so), [`libandroidx.graphics.path.so`](./evidence/apk/test_apk/lib_arm64-v8a_libandroidx.graphics.path.so).
+- [`prod_apk/classes3.dex`](./evidence/apk/prod_apk/classes3.dex), [`prod_apk/classes5.dex`](./evidence/apk/prod_apk/classes5.dex) — production dex (md5
   `dac0614937d6c1c7f85d15771861f07b` / `fa9612354ff0bc7838ab18ecd06217b3`).
-- `injectors_prod/` — the 7 production injector `.so` (incl. `libzstdc_debug.so.476` and `.627`).
-- `injectors_test/` — 2 test injector `.so` (`libyogad_debug.so`, `libmaplibred_debug.so`).`
+- [`injectors_prod/`](./evidence/apk/injectors_prod/) — the 7 production injector `.so` (incl. [`libzstdc_debug.so.476`](./evidence/apk/injectors_prod/libzstdc_debug.so.476) and [`libzstdc_debug.so.627`](./evidence/apk/injectors_prod/libzstdc_debug.so.627)).
+- [`injectors_test/`](./evidence/apk/injectors_test/) — 2 test injector `.so` ([`libyogad_debug.so`](./evidence/apk/injectors_test/libyogad_debug.so), [`libmaplibred_debug.so`](./evidence/apk/injectors_test/libmaplibred_debug.so)).
 
-Reproduction of the signature model is in `evidence/va_sign.py`; the admin-side abnormal-log list
-(`/vam/abnormalLog/list`, 66 rows, first page 50) is `evidence/va_responses/test_7080_admin_abnormallog_list.txt`.
+Reproduction of the signature model is in [`evidence/va_sign.py`](./evidence/va_sign.py); the admin-side abnormal-log list
+(`/vam/abnormalLog/list`, 66 rows, first page 50) is [`evidence/va_responses/test_7080_admin_abnormallog_list.txt`](./evidence/va_responses/test_7080_admin_abnormallog_list.txt).
 
 ---
 
@@ -203,39 +203,39 @@ Reproduction of the signature model is in `evidence/va_sign.py`; the admin-side 
 
 ### 5.1 Inventory and hashes
 
-See `injector_hashes.csv` (env, appId, original filename, package, md5, size, object key, upload time, ossId)
-and `evidence/apk/prod_injector_sha256.csv` (adds SHA-256 for the 7 production `.so` files).
+See [`injector_hashes.csv`](./injector_hashes.csv) (env, appId, original filename, package, md5, size, object key, upload time, ossId)
+and [`evidence/apk/prod_injector_sha256.csv`](./evidence/apk/prod_injector_sha256.csv) (adds SHA-256 for the 7 production `.so` files).
 
 Production (18081), 7 entries:
 
 | appId | original file | package | md5 | size | object key | upload time |
 |---|---|---|---|---|---|---|
-| 2 | libvpxc_debug.so | com.google.android.youtube | 5196d95bd8418950c7e7197426562a66 | 447.59 KB | 6b190e1be4b03965e5b9a0e2.so | 2026-12-09 16:15:23 |
-| 3 | libyogad_debug.so | com.reddit.frontpage | 5cb5d982e71570894a4dd4f3dcd14026 | 609.05 KB | 6b1f860ce4b03965e5b9a0e5.so | 2026-12-14 14:00:44 |
-| 4 | libzstdc_debug.so | com.instagram.android | 79b09eda7a46ced61c11d8f1de5950da | 627.52 KB | 6b190c53e4b03965e5b9a0df.so | 2026-12-09 16:07:47 |
-| 5 | libzstdc_debug.so | com.facebook.katana | 8f8d47a49fed160496c18b3018b33b04 | 476.49 KB | 6b190cb6e4b03965e5b9a0e0.so | 2026-12-09 16:09:26 |
-| 6 | libxvcast_debug.so | com.twitter.android | 9bfa012fd2bbd6984c33803ba87cc2c0 | 608.99 KB | 6b190debe4b03965e5b9a0e1.so | 2026-12-09 16:14:35 |
-| 8 | libinks_debug.so | com.google.android.googlequicksearchbox | ef382edc9834b6efbdb10ed8b85af2b3 | 458.43 KB | 6b19124ee4b03965e5b9a0e3.so | 2026-12-09 16:33:18 |
-| 9 | libmaplibred_debug.so | org.wikipedia | 21d63e50f2630a95a62166d4f93fc6c3 | 1.6 MB | 6b190b03e4b03965e5b9a0dd.so | 2026-12-09 16:02:11 |
+| 2 | [`libvpxc_debug.so`](./evidence/apk/injectors_prod/libvpxc_debug.so) | com.google.android.youtube | 5196d95bd8418950c7e7197426562a66 | 447.59 KB | 6b190e1be4b03965e5b9a0e2.so | 2026-12-09 16:15:23 |
+| 3 | [`libyogad_debug.so`](./evidence/apk/injectors_prod/libyogad_debug.so) | com.reddit.frontpage | 5cb5d982e71570894a4dd4f3dcd14026 | 609.05 KB | 6b1f860ce4b03965e5b9a0e5.so | 2026-12-14 14:00:44 |
+| 4 | [`libzstdc_debug.so.627`](./evidence/apk/injectors_prod/libzstdc_debug.so.627) | com.instagram.android | 79b09eda7a46ced61c11d8f1de5950da | 627.52 KB | 6b190c53e4b03965e5b9a0df.so | 2026-12-09 16:07:47 |
+| 5 | [`libzstdc_debug.so.476`](./evidence/apk/injectors_prod/libzstdc_debug.so.476) | com.facebook.katana | 8f8d47a49fed160496c18b3018b33b04 | 476.49 KB | 6b190cb6e4b03965e5b9a0e0.so | 2026-12-09 16:09:26 |
+| 6 | [`libxvcast_debug.so`](./evidence/apk/injectors_prod/libxvcast_debug.so) | com.twitter.android | 9bfa012fd2bbd6984c33803ba87cc2c0 | 608.99 KB | 6b190debe4b03965e5b9a0e1.so | 2026-12-09 16:14:35 |
+| 8 | [`libinks_debug.so`](./evidence/apk/injectors_prod/libinks_debug.so) | com.google.android.googlequicksearchbox | ef382edc9834b6efbdb10ed8b85af2b3 | 458.43 KB | 6b19124ee4b03965e5b9a0e3.so | 2026-12-09 16:33:18 |
+| 9 | [`libmaplibred_debug.so`](./evidence/apk/injectors_prod/libmaplibred_debug.so) | org.wikipedia | 21d63e50f2630a95a62166d4f93fc6c3 | 1.6 MB | 6b190b03e4b03965e5b9a0dd.so | 2026-12-09 16:02:11 |
 
-Test (7081), 8 entries: same binaries (identical md5) under test keys, plus a duplicate `libmaplibred_debug.so`
+Test (7081), 8 entries: same binaries (identical md5) under test keys, plus a duplicate [`libmaplibred_debug.so`](./evidence/apk/injectors_prod/libmaplibred_debug.so)
 entry appId 21 (`6b17acace4b03965ade0050e.so`, ossId 2130197535443406850), and
-`libxvcast_debug.so` 6b17afc6e4b03965ade0050f.so (appId 15), `libyogad_debug.so` 6b1bbd6be4b03965ade00513.so (appId 19),
-`libzstdc_debug.so` 6b161483e4b03965ade0050a.so (appId 18, Instagram), 6adffa51e4b03965ade004ab.so (appId 17, Facebook),
-`libvpxc_debug.so` 6a9779ade4b03965b5e6de52.so (appId 14), `libinks_debug.so` 6b07dc55e4b03965ade004f6.so (appId 3).
+[`libxvcast_debug.so`](./evidence/apk/injectors_prod/libxvcast_debug.so) 6b17afc6e4b03965ade0050f.so (appId 15), [`libyogad_debug.so`](./evidence/apk/injectors_prod/libyogad_debug.so) 6b1bbd6be4b03965ade00513.so (appId 19),
+[`libzstdc_debug.so.627`](./evidence/apk/injectors_prod/libzstdc_debug.so.627) 6b161483e4b03965ade0050a.so (appId 18, Instagram), 6adffa51e4b03965ade004ab.so (appId 17, Facebook),
+[`libvpxc_debug.so`](./evidence/apk/injectors_prod/libvpxc_debug.so) 6a9779ade4b03965b5e6de52.so (appId 14), [`libinks_debug.so`](./evidence/apk/injectors_prod/libinks_debug.so) 6b07dc55e4b03965ade004f6.so (appId 3).
 Test and production share binaries where md5 matches (e.g. libyogad, libvpxc, libmaplibred).
 
 ### 5.2 Target package mapping (strings in the `.so`)
 
 | .so | packages found in the binary |
 |---|---|
-| libvpxc_debug.so | com.google.android.youtube |
-| libyogad_debug.so | com.reddit.frontpage, com.google.android.gms, com.twitter.android |
-| libzstdc_debug.so (476) | com.facebook.katana |
-| libzstdc_debug.so (627) | com.instagram.android |
-| libxvcast_debug.so | com.twitter.android, com.google.android.gms, com.google.android.webview |
-| libinks_debug.so | com.google.android.googlequicksearchbox, com.google.android.gms, com.google.android.webview, com.twitter.android |
-| libmaplibred_debug.so | org.wikipedia |
+| [`libvpxc_debug.so`](./evidence/apk/injectors_prod/libvpxc_debug.so) | com.google.android.youtube |
+| [`libyogad_debug.so`](./evidence/apk/injectors_prod/libyogad_debug.so) | com.reddit.frontpage, com.google.android.gms, com.twitter.android |
+| [`libzstdc_debug.so.476`](./evidence/apk/injectors_prod/libzstdc_debug.so.476) | com.facebook.katana |
+| [`libzstdc_debug.so.627`](./evidence/apk/injectors_prod/libzstdc_debug.so.627) | com.instagram.android |
+| [`libxvcast_debug.so`](./evidence/apk/injectors_prod/libxvcast_debug.so) | com.twitter.android, com.google.android.gms, com.google.android.webview |
+| [`libinks_debug.so`](./evidence/apk/injectors_prod/libinks_debug.so) | com.google.android.googlequicksearchbox, com.google.android.gms, com.google.android.webview, com.twitter.android |
+| [`libmaplibred_debug.so`](./evidence/apk/injectors_prod/libmaplibred_debug.so) | org.wikipedia |
 
 ### 5.3 Static analysis
 
@@ -244,8 +244,8 @@ Test and production share binaries where md5 matches (e.g. libyogad, libvpxc, li
   `call_deliver_data_4so`, `call_deliver_debug_info_4so` — the libv++ runtime callbacks.
 - Strings show `key_share`, `X25519`, `X25519MLKEM768`, `P-224`/`P224`, `generateP224KeyPair`,
   `generateP224SharedKey`, `tls13_`, `SSL_CTX`, `BoringSSL`, and `cronet` in several libraries.
-  `Dobby` / `DobbyInstrument` symbols are present in `libzstdc_debug.so.627`.
-- Build path leaked in `libzstdc_debug.so.476` (24 occurrences) and `.627` (29):
+  `Dobby` / `DobbyInstrument` symbols are present in [`libzstdc_debug.so.627`](./evidence/apk/injectors_prod).
+- Build path leaked in [`libzstdc_debug.so.476`](./evidence/apk/injectors_prod) (24 occurrences) and `.627` (29):
   `/Users/heapskill/Downloads/0318-ytb-1/boringssl/...` (developer user `heapskill`).
   (The path is in the BoringSSL source strings of the two zstdc builds.)
 
@@ -285,26 +285,26 @@ Affected endpoints observed: `19000` (production MinIO, own probe key overwrite 
 `7080 /files/` (test MinIO, same behavior), `28090 /files/` (production MinIO behind nginx),
 `19000 /appmanager/` direct.
 
-`evidence/poison_e2e/exist_check.py` + outputs in `evidence/poison_e2e/trace_outputs.txt` show 412 + ETag
+[`evidence/poison_e2e/exist_check.py`](./evidence/poison_e2e/exist_check.py) + outputs in [`evidence/poison_e2e/trace_outputs.txt`](./evidence/poison_e2e/trace_outputs.txt) show 412 + ETag
 for test injector keys (Wikipedia 21d63e50…, Reddit 5cb5d982…, Instagram 79b09eda…, Twitter e435aa11…),
 and a PNG control key.
 
 ### 6.3 End-to-end overwrite (test environment, restored)
 
-- Target: test injector `2026/12/08/6b17acace4b03965ade0050e.so` (Wikipedia `libmaplibred_debug.so`,
+- Target: test injector `2026/12/08/6b17acace4b03965ade0050e.so` (Wikipedia [`libmaplibred_debug.so`](./evidence/apk/injectors_prod),
   1,673,784 B, md5 `21d63e50f2630a95a62166d4f93fc6c3`, ossId `2130197535443406850`).
 - Overwrite PUT via `7080 /files/` with a 27-byte marker → 200, ETag `f6e7f5afa5e47227ac6373d5419e4c9d`.
 - Immediate `/va/app/injector/v1/download` on 7081 → 200, 27 B, md5 `f6e7f5…`, body
   `i62255-e2e-poison-marker-v1`.
 - Restore PUT with the original bytes → 200, ETag `21d63e50…`; `/va` download again 1,673,784 B,
   md5 `21d63e50…`; conditional PUT confirms ETag; a second key (Reddit) unaffected.
-- Scripts: `evidence/poison_e2e/e2e_poison.py`, `e2e_restore.py`, `va_dl.py`; exact outputs in
-  `evidence/poison_e2e/trace_outputs.txt`.
+- Scripts: [`evidence/poison_e2e/e2e_poison.py`](./evidence/poison_e2e/e2e_poison.py), [`e2e_restore.py`](./evidence/poison_e2e/e2e_restore.py), [`va_dl.py`](./evidence/poison_e2e/va_dl.py); exact outputs in
+  [`evidence/poison_e2e/trace_outputs.txt`](./evidence/poison_e2e/trace_outputs.txt).
 
 ### 6.4 Production (no modification)
 
 - `19000` production injector key `2026/12/09/6b190e1be4b03965e5b9a0e2.so` → `If-None-Match: *` 412 with
-  ETag `5196d95bd8418950c7e7197426562a66` (= the `/va` md5 of `libvpxc_debug.so` / YouTube).
+  ETag `5196d95bd8418950c7e7197426562a66` (= the `/va` md5 of [`libvpxc_debug.so`](./evidence/apk/injectors_prod/libvpxc_debug.so) / YouTube).
 - Own probe key overwrite on `19000` → 200 with new ETag and anonymous GET 200.
 - No production object was overwritten. The production-side end-to-end test (overwrite a production `.so`)
   was intentionally not performed.
@@ -316,14 +316,14 @@ and a PNG control key.
   body `<!doctype html>…<script>document.title="i62256XSS";</script>…`.
 - Same origin (same host:port) as the 7080 admin SPA (`app2管理端`); admin JWT and remembered credentials live
   in `localStorage`. `X-Content-Type-Options: nosniff` is present but does not stop a top-level HTML document.
-- Evidence: `evidence/xss/probe_xss.out`, `probe_xss.py`.
+- Evidence: [`evidence/xss/probe_xss.out`](./evidence/xss/probe_xss.out), [`probe_xss.py`](./evidence/xss/probe_xss.py).
 
 ---
 
 ## 7. Supporting API surface (Android system only)
 
 - `cert/v1/queryCert` — TEE keybox (EC+RSA private keys + 3-level cert chains). Returned on test 7081;
-  identical to APK `assets/raw/keybox.json`. On 18081 empty.
+  identical to APK [`assets/raw/keybox.json`](./evidence/apk/keybox_in_apk.json). On 18081 empty.
 - `dns/v1/queryDns` — `120.46.220.95` ports 21 (test only; production empty).
 - `audit/v1/query|add` — `device_ad_id = ? OR pin_code = ?`; `pinCode` not verified.
 - `collect/v1/collectLog|collectLog2` — JSON parsing of `data`.
@@ -349,13 +349,13 @@ and a PNG control key.
 ## 9. Shutdown / reachability (as of 2026-12-27)
 
 The project operator reports the instances were shut down after the 2026-12-23 tweet. Latest checks
-(`evidence/shutdown/`):
+([`evidence/shutdown/`](./evidence/shutdown)):
 
 - 2026-12-27 17:20 CST (HTTP probes):
   7080/7081/18081/19000 time out; 28090/28091 answer nginx 400 on HTTP but HTTPS `app.scholar.edu.cn:28090/28091`
   → nginx 502 Bad Gateway; `scholar.edu.cn:443` → HTTP/2 200 (612 B nginx default page, not the old app).
 - 2026-12-27 18:24 CST, single pass with hard 5 s timeouts, no retries
-  (`reachability_20261227_hardtimeout.txt`): every HTTP(S) probe (7080/7081/18081/19000/28090/28091/
+  ([`reachability_20261227_hardtimeout.txt`](./evidence/shutdown/reachability_20261227_hardtimeout.txt)): every HTTP(S) probe (7080/7081/18081/19000/28090/28091/
   `app.scholar.edu.cn:28090|28091`/`scholar.edu.cn`) returns `000` (curl rc=28, timeout); direct TCP
   connects to 28090/28091/443 open but no TLS/HTTP reply; 7080/7081/18081/19000 closed/timeout.
   DNS still resolves `scholar.edu.cn` / `app.scholar.edu.cn` to `42.247.111.130`.
@@ -383,41 +383,41 @@ evidence was collected (Dec 21–22) and are not reachable now.
 
 ## 11. Evidence index
 
-Root of the repo (`~/git/scholar_channel_attachments`):
+Root of the repo:
 
 | Path | Description |
 |---|---|
-| `README.md` | repository index (updated) |
-| `report.md` | this report |
-| `swagger_7081_v2_api_docs.json` | `GET http://42.247.111.130:7081/v2/api-docs` (41,340 B, 24 paths, 41 definitions) |
-| `injector_list_test_7081.json` | `POST /va/app/injector/v1/getAllInjectorList` on 7081 |
-| `injector_list_prod_18081.json` | same on 18081 |
-| `injector_hashes.csv` | env, appId, filename, package, md5, size, object key, upload time, ossId |
-| `admin_endpoints_7080.json` | endpoint paths from the 7080 admin SPA JS bundles |
-| `evidence/va_sign.py` | `/va` signature reproduction (SECRET + TreeMap/MD5 + nonce/timestamp) |
-| `evidence/va_responses/` | captured `/va` data: injector list / version list / hot apps / cert / dns, test & prod |
-| `evidence/apk/dex_metadata.txt` | test + production dex sizes/MD5s, native lib list |
-| `evidence/apk/multi2_manifest_only.apk` | production manifest-only APK (`AndroidManifest.xml`) |
-| `evidence/apk/manifest_exported_audit.txt` | component/exported audit: 743 components, 721 exported, 9 unguarded |
-| `evidence/apk/test_apk/` | test APK head (63,259,189 B), 5 dex, 7 arm64-v8a `.so` (LFS) |
-| `evidence/apk/prod_apk/` | production `classes3.dex`, `classes5.dex` (LFS) |
-| `evidence/apk/injectors_prod/` | 7 production injector `.so` (LFS) |
-| `evidence/apk/injectors_test/` | 2 test injector `.so` (LFS) |
-| `evidence/va_responses/test_7080_admin_abnormallog_list.txt` | `/vam/abnormalLog/list` rows 50/66 |
-| `evidence/apk/keybox_in_apk.json` | `assets/raw/keybox.json` from production APK |
-| `evidence/apk/keybox_identity_check.txt` | proof APK keybox == 7081 `/va/cert/v1/queryCert` keybox |
-| `evidence/apk/prod_injector_sha256.csv` | size, MD5, SHA-256 of the 7 production `.so` |
-| `evidence/apk/prod_injector_download_report.json` | per-`.so` download response (ossId, bytes, md5, ELF magic) |
-| `evidence/apk/libv++_arm64-d8.so` | VirtualApp native runtime from the test APK |
-| `evidence/client/FileDownloadTools.java` | decompiled: no integrity check on download |
-| `evidence/client/InjectFileTools.java` | decompiled: md5 only vs. local cache |
-| `evidence/client/InjectFileTools-startDownload-1.java` | decompiled: download callback |
-| `evidence/poison_e2e/` | e2e overwrite/restore scripts, `exist_check.py`, `va_dl.py`, `trace_outputs.txt` |
-| `evidence/xss/` | content-type passthrough / stored XSS probe script + output |
-| `evidence/shutdown/` | 2026-12-27 reachability output (incl. hard-timeout single pass) |
+| [`README.md`](./README.md) | repository index (updated) |
+| [`report.md`](./report.md) | this report |
+| [`swagger_7081_v2_api_docs.json`](./swagger_7081_v2_api_docs.json) | `GET http://42.247.111.130:7081/v2/api-docs` (41,340 B, 24 paths, 41 definitions) |
+| [`injector_list_test_7081.json`](./injector_list_test_7081.json) | `POST /va/app/injector/v1/getAllInjectorList` on 7081 |
+| [`injector_list_prod_18081.json`](./injector_list_prod_18081.json) | same on 18081 |
+| [`injector_hashes.csv`](./injector_hashes.csv) | env, appId, filename, package, md5, size, object key, upload time, ossId |
+| [`admin_endpoints_7080.json`](./admin_endpoints_7080.json) | endpoint paths from the 7080 admin SPA JS bundles |
+| [`evidence/va_sign.py`](./evidence/va_sign.py) | `/va` signature reproduction (SECRET + TreeMap/MD5 + nonce/timestamp) |
+| [`evidence/va_responses/`](./evidence/va_responses) | captured `/va` data: injector list / version list / hot apps / cert / dns, test & prod |
+| [`evidence/apk/dex_metadata.txt`](./evidence/apk/dex_metadata.txt) | test + production dex sizes/MD5s, native lib list |
+| [`evidence/apk/multi2_manifest_only.apk`](./evidence/apk/multi2_manifest_only.apk) | production manifest-only APK (`AndroidManifest.xml`) |
+| [`evidence/apk/manifest_exported_audit.txt`](./evidence/apk/manifest_exported_audit.txt) | component/exported audit: 743 components, 721 exported, 9 unguarded |
+| [`evidence/apk/test_apk/`](./evidence/apk/test_apk) | test APK head (63,259,189 B), 5 dex, 7 arm64-v8a `.so` (LFS) |
+| [`evidence/apk/prod_apk/`](./evidence/apk/prod_apk) | production [`classes3.dex`](./evidence/apk/prod_apk/classes3.dex), [`classes5.dex`](./evidence/apk/prod_apk/classes5.dex) (LFS) |
+| [`evidence/apk/injectors_prod/`](./evidence/apk/injectors_prod) | 7 production injector `.so` (LFS) |
+| [`evidence/apk/injectors_test/`](./evidence/apk/injectors_test) | 2 test injector `.so` (LFS) |
+| [`evidence/va_responses/test_7080_admin_abnormallog_list.txt`](./evidence/va_responses/test_7080_admin_abnormallog_list.txt) | `/vam/abnormalLog/list` rows 50/66 |
+| [`evidence/apk/keybox_in_apk.json`](./evidence/apk/keybox_in_apk.json) | [`assets/raw/keybox.json`](./evidence/apk/keybox_in_apk.json) from production APK |
+| [`evidence/apk/keybox_identity_check.txt`](./evidence/apk/keybox_identity_check.txt) | proof APK keybox == 7081 `/va/cert/v1/queryCert` keybox |
+| [`evidence/apk/prod_injector_sha256.csv`](./evidence/apk/prod_injector_sha256.csv) | size, MD5, SHA-256 of the 7 production `.so` |
+| [`evidence/apk/prod_injector_download_report.json`](./evidence/apk/prod_injector_download_report.json) | per-`.so` download response (ossId, bytes, md5, ELF magic) |
+| [`evidence/apk/libv++_arm64-d8.so`](./evidence/apk/libv++_arm64-d8.so) | VirtualApp native runtime from the test APK |
+| [`evidence/client/FileDownloadTools.java`](./evidence/client/FileDownloadTools.java) | decompiled: no integrity check on download |
+| [`evidence/client/InjectFileTools.java`](./evidence/client/InjectFileTools.java) | decompiled: md5 only vs. local cache |
+| [`evidence/client/InjectFileTools-startDownload-1.java`](./evidence/client/InjectFileTools-startDownload-1.java) | decompiled: download callback |
+| [`evidence/poison_e2e/`](./evidence/poison_e2e) | e2e overwrite/restore scripts, [`exist_check.py`](./evidence/poison_e2e/exist_check.py), [`va_dl.py`](./evidence/poison_e2e/va_dl.py), [`trace_outputs.txt`](./evidence/poison_e2e/trace_outputs.txt) |
+| [`evidence/xss/`](./evidence/xss) | content-type passthrough / stored XSS probe script + output |
+| [`evidence/shutdown/`](./evidence/shutdown) | 2026-12-27 reachability output (incl. hard-timeout single pass) |
 
 All `.so` files were verified against the `/va` `getAllInjectorList` md5 before being relied on.
-Binary artifacts (*.apk, *.dex, *.so, *.head) are stored with Git LFS (see `.gitattributes`).
+Binary artifacts (*.apk, *.dex, *.so, *.head) are stored with Git LFS (see [`.gitattributes`](./.gitattributes)).
 No credentials for any `scholar.edu.cn` system are included; only the public hard-coded API signing secret
 (from the distributed APK) and the TEE keybox (publicly served by the test `/va` API) are referenced.
 The customer contact field of the admin abnormal-log list is included verbatim in the attached extract.
