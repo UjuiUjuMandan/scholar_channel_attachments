@@ -1,8 +1,7 @@
 # /va/abnormallog/v1/upload records on test instance (from 7080 admin /vam/abnormalLog/list)
-# captured 2026-12-21; total rows=66 (api reported total=66); first page rows=50
-# contacts redacted
+# captured 2026-12-21; total rows=66; first page rows=50
 logId | uploadTime | ossId | filename | contact | content
-66 | 2026-12-15 14:02:49 | 2132718003001044993 | log_1797314569016.log | 135****3762 | 谷歌启动不了，会闪退
+66 | 2026-12-15 14:02:49 | 2132718003001044993 | log_1797314569016.log | 13520883762 | 谷歌启动不了，会闪退
 65 | 2026-12-15 14:01:04 | 2132717556987146241 | log_1797314464069.log |  | yjtest
 64 | 2026-12-15 14:00:26 | 2132717395225423874 | log_1797314425738.log |  | 一加test
 63 | 2026-12-15 14:00:13 | 2132717343127973889 | log_1797314413287.log |  | yy

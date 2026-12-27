@@ -42,7 +42,7 @@ admin_endpoints_7080.json
 evidence/
     va_sign.py                   /va signature reproduction (hard-coded SECRET)
     va_responses/                /va data: injector list, version list, hot apps, cert, dns (test + prod)
-                                 + test_7080_admin_abnormallog_list_redacted.txt (contact phone redacted)
+                                 + test_7080_admin_abnormallog_list.txt (contact as returned, unmasked)
     apk/                         dex metadata, keybox, injector SHA-256/ETags, libv++,
                                  manifest + manifest_exported_audit.txt,
                                  test_apk/    test APK head (63,259,189 B), 5 dex, 7 arm64-v8a .so

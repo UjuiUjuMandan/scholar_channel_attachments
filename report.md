@@ -195,7 +195,7 @@ Binaries attached (Git LFS, `evidence/apk/`):
 - `injectors_test/` — 2 test injector `.so` (`libyogad_debug.so`, `libmaplibred_debug.so`).`
 
 Reproduction of the signature model is in `evidence/va_sign.py`; the admin-side abnormal-log list
-(`/vam/abnormalLog/list`, 66 rows, phone number redacted) is `evidence/va_responses/test_7080_admin_abnormallog_list_redacted.txt`.
+(`/vam/abnormalLog/list`, 66 rows, first page 50) is `evidence/va_responses/test_7080_admin_abnormallog_list.txt`.
 
 ---
 
@@ -403,7 +403,7 @@ Root of the repo (`~/git/scholar_channel_attachments`):
 | `evidence/apk/prod_apk/` | production `classes3.dex`, `classes5.dex` (LFS) |
 | `evidence/apk/injectors_prod/` | 7 production injector `.so` (LFS) |
 | `evidence/apk/injectors_test/` | 2 test injector `.so` (LFS) |
-| `evidence/va_responses/test_7080_admin_abnormallog_list_redacted.txt` | `/vam/abnormalLog/list` rows 50/66, phone redacted |
+| `evidence/va_responses/test_7080_admin_abnormallog_list.txt` | `/vam/abnormalLog/list` rows 50/66 |
 | `evidence/apk/keybox_in_apk.json` | `assets/raw/keybox.json` from production APK |
 | `evidence/apk/keybox_identity_check.txt` | proof APK keybox == 7081 `/va/cert/v1/queryCert` keybox |
 | `evidence/apk/prod_injector_sha256.csv` | size, MD5, SHA-256 of the 7 production `.so` |
@@ -420,4 +420,4 @@ All `.so` files were verified against the `/va` `getAllInjectorList` md5 before 
 Binary artifacts (*.apk, *.dex, *.so, *.head) are stored with Git LFS (see `.gitattributes`).
 No credentials for any `scholar.edu.cn` system are included; only the public hard-coded API signing secret
 (from the distributed APK) and the TEE keybox (publicly served by the test `/va` API) are referenced.
-The single customer phone number in the admin abnormal-log list is masked in the attached extract.
+The customer contact field of the admin abnormal-log list is included verbatim in the attached extract.
